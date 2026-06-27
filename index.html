@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Beat Dribble Training</title>
+<style>
+/* ============================================
+   CSS RESET & BASE
+   ============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-card: #1a2236;
+  --bg-card-hover: #1f2a42;
+  --text-primary: #f0f4ff;
+  --text-secondary: #8b9dc3;
+  --text-muted: #5a6a8a;
+  --accent-orange: #ff6b2b;
+  --accent-orange-glow: rgba(255, 107, 43, 0.4);
+  --accent-blue: #3b82f6;
+  --accent-blue-glow: rgba(59, 130, 246, 0.4);
+  --accent-green: #22c55e;
+  --accent-green-glow: rgba(34, 197, 94, 0.4);
+  --accent-red: #ef4444;
+  --accent-red-glow: rgba(239, 68, 68, 0.4);
+  --accent-yellow: #eab308;
+  --accent-yellow-glow: rgba(234, 179, 8, 0.4);
+  --accent-purple: #a855f7;
+  --accent-purple-glow: rgba(168, 85, 247, 0.4);
+  --kick-color: #ff6b2b;
+  --snare-color: #3b82f6;
+  --hihat-color: #22c55e;
+  --metro-color: #eab308;
+  --border-color: #2a3550;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s ease;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes beatFlash {
+  0% { transform: scale(1); }
+  15% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes countdownPulse {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ============================================
+   LAYOUT
+   ============================================ */
+.app-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================
+   SCREENS
+   ============================================ */
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  animation: fadeIn 0.4s ease;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+.app-header {
+  text-align: center;
+  padding: 32px 0 16px;
+}
+
+.app-logo {
+  font-size: 2.2rem;
+  margin-bottom: 4px;
+}
+
+.app-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--accent-orange), #ff9f43);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ============================================
+   USER INPUT SCREEN
+   ============================================ */
+.user-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.user-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 32px 24px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.user-card-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.user-card h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.user-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-primary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--transition-fast);
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.input-group input::placeholder {
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.input-group input:focus {
+  border-color: var(--accent-orange);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-orange), #ff9f43);
+  color: #fff;
+  box-shadow: 0 4px 20px var(--accent-orange-glow);
+  width: 100%;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 28px var(--accent-orange-glow);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--accent-red), #f87171);
+  color: #fff;
+  box-shadow: 0 4px 20px var(--accent-red-glow);
+}
+
+.btn-small {
+  padding: 10px 20px;
+  font-size: 0.85rem;
+}
+
+/* ============================================
+   MAIN MENU SCREEN
+   ============================================ */
+.menu-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0 24px;
+}
+
+.welcome-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+
+.welcome-bar .user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-bar .user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-orange), #ff9f43);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.welcome-bar .user-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.welcome-bar .user-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 8px;
+  padding-left: 4px;
+}
+
+/* Option Cards */
+.option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-group.horizontal {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.option-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.option-card:hover {
+  background: var(--bg-card-hover);
+}
+
+.option-card.selected {
+  border-color: var(--accent-orange);
+  background: rgba(255, 107, 43, 0.08);
+}
+
+.option-card .icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  width: 40px;
+  text-align: center;
+}
+
+.option-card .label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.option-card .desc {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* BPM cards */
+.bpm-card {
+  flex: 1;
+  text-align: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 8px;
+}
+
+.bpm-card .bpm-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent-orange);
+}
+
+.bpm-card .bpm-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.bpm-card.selected .bpm-value {
+  color: #fff;
+}
+
+/* Beat type cards */
+.beat-card {
+  flex: 1;
+  text-align: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 8px;
+}
+
+/* Start button area */
+.start-area {
+  margin-top: auto;
+  padding: 16px 0;
+}
+
+/* ============================================
+   TRAINING SCREEN
+   ============================================ */
+.training-screen {
+  position: relative;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 24px;
+}
+
+.training-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.training-top-bar .back-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.training-top-bar .back-btn:hover {
+  color: var(--text-primary);
+}
+
+.training-status {
+  text-align: center;
+}
+
+.training-status .status-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.training-status .status-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-orange);
+}
+
+.training-info-badge {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Beat Visualizer */
+.beat-visualizer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 300px;
+}
+
+/* Countdown overlay */
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  background: rgba(10, 14, 23, 0.9);
+  border-radius: var(--radius-xl);
+}
+
+.countdown-overlay.hidden {
+  display: none;
+}
+
+.countdown-number {
+  font-size: 6rem;
+  font-weight: 900;
+  color: var(--accent-orange);
+  text-shadow: 0 0 40px var(--accent-orange-glow);
+  animation: countdownPulse 0.8s ease;
+}
+
+.countdown-label {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-top: -8px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+/* Beat circle */
+.beat-circle-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.beat-circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 3px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: all 0.08s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.beat-circle .beat-icon {
+  font-size: 2.5rem;
+  transition: all 0.08s ease;
+}
+
+.beat-circle .beat-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  transition: color 0.08s ease;
+}
+
+.beat-ring {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Beat active states */
+.beat-circle.kick-active {
+  width: 200px;
+  height: 200px;
+  background: rgba(255, 107, 43, 0.15);
+  border-color: var(--kick-color);
+  box-shadow: 0 0 60px var(--accent-orange-glow), inset 0 0 30px rgba(255, 107, 43, 0.1);
+}
+
+.beat-circle.kick-active .beat-name {
+  color: var(--kick-color);
+}
+
+.beat-circle.kick-active + .beat-ring {
+  width: 200px;
+  height: 200px;
+  border-color: var(--kick-color);
+  animation: pulseRing 0.6s ease-out;
+}
+
+.beat-circle.snare-active {
+  width: 160px;
+  height: 160px;
+  background: rgba(59, 130, 246, 0.15);
+  border-color: var(--snare-color);
+  box-shadow: 0 0 50px var(--accent-blue-glow), inset 0 0 25px rgba(59, 130, 246, 0.1);
+}
+
+.beat-circle.snare-active .beat-name {
+  color: var(--snare-color);
+}
+
+.beat-circle.snare-active + .beat-ring {
+  border-color: var(--snare-color);
+  animation: pulseRing 0.5s ease-out;
+}
+
+.beat-circle.hihat-active {
+  width: 120px;
+  height: 120px;
+  background: rgba(34, 197, 94, 0.15);
+  border-color: var(--hihat-color);
+  box-shadow: 0 0 40px var(--accent-green-glow), inset 0 0 20px rgba(34, 197, 94, 0.1);
+}
+
+.beat-circle.hihat-active .beat-name {
+  color: var(--hihat-color);
+}
+
+.beat-circle.hihat-active + .beat-ring {
+  width: 120px;
+  height: 120px;
+  border-color: var(--hihat-color);
+  animation: pulseRing 0.4s ease-out;
+}
+
+.beat-circle.metro-active {
+  width: 160px;
+  height: 160px;
+  background: rgba(234, 179, 8, 0.15);
+  border-color: var(--metro-color);
+  box-shadow: 0 0 50px var(--accent-yellow-glow), inset 0 0 25px rgba(234, 179, 8, 0.1);
+}
+
+.beat-circle.metro-active .beat-name {
+  color: var(--metro-color);
+}
+
+.beat-circle.metro-active + .beat-ring {
+  border-color: var(--metro-color);
+  animation: pulseRing 0.5s ease-out;
+}
+
+/* Instruction text below circle */
+.dribble-instruction {
+  margin-top: 28px;
+  text-align: center;
+  min-height: 52px;
+}
+
+.dribble-instruction .instruction-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.dribble-instruction .instruction-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: color 0.15s;
+}
+
+/* Beat steps (mini indicators) */
+.beat-steps {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.beat-step {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.1s ease;
+}
+
+.beat-step.active-kick {
+  background: var(--kick-color);
+  border-color: var(--kick-color);
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-orange-glow);
+}
+
+.beat-step.active-snare {
+  background: var(--snare-color);
+  border-color: var(--snare-color);
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-blue-glow);
+}
+
+.beat-step.active-hihat {
+  background: var(--hihat-color);
+  border-color: var(--hihat-color);
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-green-glow);
+}
+
+.beat-step.active-metro {
+  background: var(--metro-color);
+  border-color: var(--metro-color);
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-yellow-glow);
+}
+
+/* Training bottom panel */
+.training-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.training-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-card {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.stat-card .stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* Progress bar */
+.progress-container {
+  background: var(--bg-card);
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-orange), #ff9f43);
+  border-radius: 20px;
+  transition: width 0.5s linear;
+  width: 0%;
+}
+
+/* ============================================
+   REST SCREEN OVERLAY
+   ============================================ */
+.rest-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  background: rgba(10, 14, 23, 0.95);
+  border-radius: var(--radius-xl);
+}
+
+.rest-overlay.hidden {
+  display: none;
+}
+
+.rest-emoji {
+  font-size: 3rem;
+  margin-bottom: 8px;
+  animation: breathe 2s ease-in-out infinite;
+}
+
+.rest-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent-blue);
+  margin-bottom: 4px;
+}
+
+.rest-timer {
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.rest-next {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* ============================================
+   COMPLETE SCREEN
+   ============================================ */
+.complete-screen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.complete-icon {
+  font-size: 4rem;
+}
+
+.complete-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-green), #4ade80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.complete-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.complete-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 8px;
+}
+
+.complete-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.complete-stat .cs-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.complete-stat .cs-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.complete-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 12px;
+}
+
+/* ============================================
+   LOG SCREEN
+   ============================================ */
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 12px;
+}
+
+.log-header h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.log-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.log-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.log-item .log-date {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.log-item .log-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.log-tag {
+  background: var(--bg-primary);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.log-tag.completed {
+  color: var(--accent-green);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.log-tag.incomplete {
+  color: var(--accent-red);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.log-empty {
+  text-align: center;
+  color: var(--text-muted);
+  margin-top: 60px;
+  font-size: 0.9rem;
+}
+
+.log-empty .log-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+/* ============================================
+   STOP CONFIRM MODAL
+   ============================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.modal-box .modal-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.modal-box h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.modal-box p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-actions .btn {
+  flex: 1;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 380px) {
+  .app-title { font-size: 1.35rem; }
+  .beat-circle { width: 130px; height: 130px; }
+  .beat-circle.kick-active { width: 170px; height: 170px; }
+  .beat-circle.kick-active + .beat-ring { width: 170px; height: 170px; }
+  .beat-circle.snare-active { width: 140px; height: 140px; }
+  .beat-circle.hihat-active { width: 100px; height: 100px; }
+  .beat-circle.hihat-active + .beat-ring { width: 100px; height: 100px; }
+  .beat-step { width: 30px; height: 30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===== SCREEN 1: USER ID ===== -->
+  <div id="screen-user" class="screen active">
+    <header class="app-header">
+      <div class="app-logo">🏀</div>
+      <h1 class="app-title">Beat Dribble Training</h1>
+      <p class="app-subtitle">Beat-based Motor Control</p>
+    </header>
+    <div class="user-section">
+      <div class="user-card">
+        <div class="user-card-icon">👤</div>
+        <h2>참가자 등록</h2>
+        <p>세션 추적을 위한 ID를 입력하세요</p>
+        <div class="input-group">
+          <input type="text" id="userIdInput" placeholder="참가자 ID 입력" maxlength="20" autocomplete="off" />
+        </div>
+        <button class="btn btn-primary" id="btnEnter" disabled>
+          시작하기 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: MAIN MENU ===== -->
+  <div id="screen-menu" class="screen">
+    <header class="app-header" style="padding-bottom:8px;">
+      <h1 class="app-title" style="font-size:1.3rem;">Beat Dribble Training</h1>
+    </header>
+
+    <div class="menu-content">
+
+      <div class="welcome-bar">
+        <div class="user-info">
+          <div class="user-avatar" id="avatarLetter">A</div>
+          <div>
+            <div class="user-name" id="displayUserName">User</div>
+            <div class="user-label">참가자</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-small" id="btnLog">📋 기록</button>
+      </div>
+
+      <!-- Beat Type -->
+      <div class="section-label">비트 타입</div>
+      <div class="option-group horizontal">
+        <div class="option-card beat-card selected" data-beat="drum" id="beatDrum">
+          <div style="font-size:1.3rem;">🥁</div>
+          <div class="label" style="font-size:0.78rem;">드럼 비트</div>
+        </div>
+        <div class="option-card beat-card" data-beat="metronome" id="beatMetro">
+          <div style="font-size:1.3rem;">🎵</div>
+          <div class="label" style="font-size:0.78rem;">메트로놈</div>
+        </div>
+      </div>
+
+      <!-- BPM -->
+      <div class="section-label">BPM 설정</div>
+      <div class="option-group horizontal">
+        <div class="option-card bpm-card" data-bpm="80">
+          <div class="bpm-value">80</div>
+          <div class="bpm-label">Slow</div>
+        </div>
+        <div class="option-card bpm-card selected" data-bpm="100">
+          <div class="bpm-value">100</div>
+          <div class="bpm-label">Normal</div>
+        </div>
+        <div class="option-card bpm-card" data-bpm="120">
+          <div class="bpm-value">120</div>
+          <div class="bpm-label">Fast</div>
+        </div>
+      </div>
+
+      <!-- Training Mode -->
+      <div class="section-label">훈련 모드</div>
+      <div class="option-group">
+        <div class="option-card mode-card selected" data-mode="stationary">
+          <div class="icon">⛹️</div>
+          <div>
+            <div class="label">기본 드리블</div>
+            <div class="desc">비트에 맞춰 제자리 드리블</div>
+          </div>
+        </div>
+        <div class="option-card mode-card" data-mode="crossover">
+          <div class="icon">🔄</div>
+          <div>
+            <div class="label">크로스오버</div>
+            <div class="desc">스네어 비트에 크로스오버 수행</div>
+          </div>
+        </div>
+        <div class="option-card mode-card" data-mode="low">
+          <div class="icon">👇</div>
+          <div>
+            <div class="label">로우 드리블</div>
+            <div class="desc">하이햇 비트에 빠른 낮은 드리블</div>
+          </div>
+        </div>
+        <div class="option-card mode-card" data-mode="combo">
+          <div class="icon">⚡</div>
+          <div>
+            <div class="label">콤보 모드</div>
+            <div class="desc">킥→강한드리블, 스네어→크로스오버, 하이햇→로우</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-area">
+        <button class="btn btn-primary" id="btnStart">
+          🏀 훈련 시작
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: TRAINING ===== -->
+  <div id="screen-training" class="screen training-screen">
+
+    <div class="training-top-bar">
+      <button class="back-btn" id="btnStop">✕</button>
+      <div class="training-status">
+        <div class="status-label" id="phaseLabel">준비</div>
+        <div class="status-value" id="phaseValue">카운트다운</div>
+      </div>
+      <div class="training-info-badge" id="bpmBadge">100 BPM</div>
+    </div>
+
+    <!-- Beat Visualizer -->
+    <div class="beat-visualizer">
+
+      <!-- Countdown -->
+      <div class="countdown-overlay" id="countdownOverlay">
+        <div class="countdown-number" id="countdownNumber">5</div>
+        <div class="countdown-label">준비하세요</div>
+      </div>
+
+      <!-- Rest -->
+      <div class="rest-overlay hidden" id="restOverlay">
+        <div class="rest-emoji">😮‍💨</div>
+        <div class="rest-title">휴식 시간</div>
+        <div class="rest-timer" id="restTimer">30</div>
+        <div class="rest-next" id="restNext">다음: Set 2/5</div>
+      </div>
+
+      <!-- Beat circle -->
+      <div class="beat-circle-container">
+        <div class="beat-circle" id="beatCircle">
+          <div class="beat-icon" id="beatIcon">🏀</div>
+          <div class="beat-name" id="beatLabel">READY</div>
+        </div>
+        <div class="beat-ring" id="beatRing"></div>
+      </div>
+
+      <!-- Dribble instruction -->
+      <div class="dribble-instruction">
+        <div class="instruction-label">동작 가이드</div>
+        <div class="instruction-text" id="instructionText">비트에 맞춰 드리블하세요</div>
+      </div>
+
+      <!-- Beat step indicators -->
+      <div class="beat-steps" id="beatSteps">
+        <div class="beat-step" data-step="0">1</div>
+        <div class="beat-step" data-step="1">2</div>
+        <div class="beat-step" data-step="2">3</div>
+        <div class="beat-step" data-step="3">4</div>
+      </div>
+    </div>
+
+    <!-- Bottom stats -->
+    <div class="training-bottom">
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="training-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="statSet">1/5</div>
+          <div class="stat-label">세트</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statTime">60</div>
+          <div class="stat-label">남은 시간(초)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statBeat">--</div>
+          <div class="stat-label">현재 비트</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: COMPLETE ===== -->
+  <div id="screen-complete" class="screen complete-screen">
+    <div class="complete-icon">🏆</div>
+    <div class="complete-title">훈련 완료!</div>
+    <div class="complete-subtitle">수고하셨습니다</div>
+    <div class="complete-stats" id="completeStats">
+      <!-- filled by JS -->
+    </div>
+    <div class="complete-actions">
+      <button class="btn btn-primary" id="btnAgain">🔄 다시 훈련</button>
+      <button class="btn btn-secondary" id="btnBackMenu">← 메뉴로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 5: LOG ===== -->
+  <div id="screen-log" class="screen">
+    <div class="log-header">
+      <h2>📋 훈련 기록</h2>
+      <button class="btn btn-secondary btn-small" id="btnBackFromLog">← 돌아가기</button>
+    </div>
+    <div class="log-list" id="logList">
+      <div class="log-empty">
+        <div class="log-empty-icon">📭</div>
+        <div>아직 훈련 기록이 없습니다</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Stop Confirm Modal -->
+<div class="modal-overlay" id="stopModal">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <h3>훈련을 중단하시겠습니까?</h3>
+    <p>현재 진행 중인 세션이 미완료로 기록됩니다.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-small" id="btnCancelStop">계속 훈련</button>
+      <button class="btn btn-danger btn-small" id="btnConfirmStop">중단하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// APP STATE
+// ============================================
+const state = {
+  userId: '',
+  beatType: 'drum',        // 'drum' | 'metronome'
+  bpm: 100,
+  mode: 'stationary',      // 'stationary' | 'crossover' | 'low' | 'combo'
+  totalSets: 5,
+  trainingDuration: 60,    // seconds
+  restDuration: 30,        // seconds
+  countdownDuration: 5,    // seconds
+
+  // runtime
+  currentSet: 1,
+  phase: 'idle',           // 'idle' | 'countdown' | 'training' | 'rest' | 'complete'
+  currentBeatIndex: 0,     // 0-3 for 4/4
+  isRunning: false,
+};
+
+// Logs stored in localStorage
+let logs = JSON.parse(localStorage.getItem('beatDribbleLogs') || '[]');
+
+// ============================================
+// DOM ELEMENTS
+// ============================================
+const $ = id => document.getElementById(id);
+
+const screens = {
+  user: $('screen-user'),
+  menu: $('screen-menu'),
+  training: $('screen-training'),
+  complete: $('screen-complete'),
+  log: $('screen-log'),
+};
+
+// ============================================
+// SCREEN NAVIGATION
+// ============================================
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+// ============================================
+// USER SCREEN
+// ============================================
+const userInput = $('userIdInput');
+const btnEnter = $('btnEnter');
+
+userInput.addEventListener('input', () => {
+  btnEnter.disabled = userInput.value.trim().length === 0;
+});
+
+userInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && userInput.value.trim()) {
+    enterApp();
+  }
+});
+
+btnEnter.addEventListener('click', enterApp);
+
+function enterApp() {
+  state.userId = userInput.value.trim();
+  $('displayUserName').textContent = state.userId;
+  $('avatarLetter').textContent = state.userId.charAt(0).toUpperCase();
+  showScreen('menu');
+}
+
+// ============================================
+// MENU SCREEN - SELECTIONS
+// ============================================
+
+// Beat type
+document.querySelectorAll('.beat-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.beat-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.beatType = card.dataset.beat;
+  });
+});
+
+// BPM
+document.querySelectorAll('.bpm-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.bpm-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.bpm = parseInt(card.dataset.bpm);
+  });
+});
+
+// Mode
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.mode = card.dataset.mode;
+  });
+});
+
+// Start
+$('btnStart').addEventListener('click', startTraining);
+
+// Log
+$('btnLog').addEventListener('click', () => {
+  renderLogs();
+  showScreen('log');
+});
+$('btnBackFromLog').addEventListener('click', () => showScreen('menu'));
+
+// ============================================
+// WEB AUDIO API - SOUND ENGINE
+// ============================================
+let audioCtx = null;
+
+function ensureAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+// --- Metronome Click ---
+function playMetronome() {
+  const ctx = ensureAudioContext();
+  const t = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1000, t);
+  osc.frequency.exponentialRampToValueAtTime(800, t + 0.05);
+
+  gain.gain.setValueAtTime(0.8, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(t);
+  osc.stop(t + 0.1);
+}
+
+// --- Kick Drum ---
+function playKick() {
+  const ctx = ensureAudioContext();
+  const t = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+
+  gain.gain.setValueAtTime(1, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(t);
+  osc.stop(t + 0.35);
+
+  // Click layer
+  const osc2 = ctx.createOscillator();
+  const gain2 = ctx.createGain();
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(400, t);
+  osc2.frequency.exponentialRampToValueAtTime(60, t + 0.04);
+  gain2.gain.setValueAtTime(0.7, t);
+  gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+  osc2.connect(gain2);
+  gain2.connect(ctx.destination);
+  osc2.start(t);
+  osc2.stop(t + 0.08);
+}
+
+// --- Snare Drum ---
+function playSnare() {
+  const ctx = ensureAudioContext();
+  const t = ctx.currentTime;
+
+  // Noise
+  const bufferSize = ctx.sampleRate * 0.15;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'highpass';
+  noiseFilter.frequency.value = 1000;
+
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(0.8, t);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.connect(ctx.destination);
+  noise.start(t);
+  noise.stop(t + 0.2);
+
+  // Tone body
+  const osc = ctx.createOscillator();
+  const oscGain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(200, t);
+  osc.frequency.exponentialRampToValueAtTime(100, t + 0.05);
+  oscGain.gain.setValueAtTime(0.6, t);
+  oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  osc.connect(oscGain);
+  oscGain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.1);
+}
+
+// --- Hi-hat ---
+function playHihat() {
+  const ctx = ensureAudioContext();
+  const t = ctx.currentTime;
+
+  const bufferSize = ctx.sampleRate * 0.06;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const hpFilter = ctx.createBiquadFilter();
+  hpFilter.type = 'highpass';
+  hpFilter.frequency.value = 7000;
+
+  const bpFilter = ctx.createBiquadFilter();
+  bpFilter.type = 'bandpass';
+  bpFilter.frequency.value = 10000;
+  bpFilter.Q.value = 1;
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.5, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+
+  noise.connect(hpFilter);
+  hpFilter.connect(bpFilter);
+  bpFilter.connect(gain);
+  gain.connect(ctx.destination);
+  noise.start(t);
+  noise.stop(t + 0.08);
+}
+
+// --- Countdown beep ---
+function playCountBeep(high = false) {
+  const ctx = ensureAudioContext();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(high ? 1200 : 800, t);
+  gain.gain.setValueAtTime(0.5, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.15);
+}
+
+// ============================================
+// BEAT PATTERN
+// ============================================
+// 4/4 time: Beat 1=Kick, Beat 2=Hihat, Beat 3=Snare, Beat 4=Hihat
+const drumPattern = ['kick', 'hihat', 'snare', 'hihat'];
+
+function getBeatType(index) {
+  if (state.beatType === 'metronome') return 'metro';
+  return drumPattern[index % 4];
+}
+
+function playBeat(type) {
+  switch(type) {
+    case 'kick': playKick(); break;
+    case 'snare': playSnare(); break;
+    case 'hihat': playHihat(); break;
+    case 'metro': playMetronome(); break;
+  }
+}
+
+// ============================================
+// DRIBBLE INSTRUCTIONS PER MODE
+// ============================================
+function getInstruction(beatType) {
+  const mode = state.mode;
+
+  if (state.beatType === 'metronome') {
+    switch(mode) {
+      case 'stationary': return '비트에 맞춰 드리블';
+      case 'crossover': return '매 비트에 크로스오버';
+      case 'low': return '빠른 로우 드리블';
+      case 'combo': return '비트에 맞춰 드리블';
+    }
+  }
+
+  switch(mode) {
+    case 'stationary':
+      return '비트에 맞춰 드리블';
+    case 'crossover':
+      if (beatType === 'snare') return '🔄 크로스오버!';
+      return '드리블 유지';
+    case 'low':
+      if (beatType === 'hihat') return '👇 로우 드리블!';
+      return '드리블 유지';
+    case 'combo':
+      switch(beatType) {
+        case 'kick': return '💪 강한 드리블!';
+        case 'snare': return '🔄 크로스오버!';
+        case 'hihat': return '👇 로우 드리블!';
+        default: return '드리블';
+      }
+  }
+  return '드리블';
+}
+
+function getBeatEmoji(type) {
+  switch(type) {
+    case 'kick': return '💥';
+    case 'snare': return '🥁';
+    case 'hihat': return '🎩';
+    case 'metro': return '🔔';
+  }
+  return '🏀';
+}
+
+// ============================================
+// VISUAL BEAT UPDATE
+// ============================================
+function triggerBeatVisual(beatType, beatIndex) {
+  const circle = $('beatCircle');
+  const ring = $('beatRing');
+
+  // Remove previous classes
+  circle.className = 'beat-circle';
+  ring.className = 'beat-ring';
+
+  // Force reflow for animation restart
+  void circle.offsetWidth;
+  void ring.offsetWidth;
+
+  // Add active class
+  circle.classList.add(beatType + '-active');
+
+  // Update icon and label
+  $('beatIcon').textContent = getBeatEmoji(beatType);
+  const names = { kick: 'KICK', snare: 'SNARE', hihat: 'HI-HAT', metro: 'CLICK' };
+  $('beatLabel').textContent = names[beatType] || 'BEAT';
+
+  // Instruction
+  $('instructionText').textContent = getInstruction(beatType);
+
+  // Beat stat
+  $('statBeat').textContent = names[beatType] || '--';
+
+  // Step indicators
+  document.querySelectorAll('.beat-step').forEach((step, i) => {
+    step.className = 'beat-step';
+    if (i === beatIndex) {
+      step.classList.add('active-' + beatType);
+    }
+  });
+
+  // Auto-reset visual after a fraction of the beat interval
+  const resetDelay = Math.min((60000 / state.bpm) * 0.6, 300);
+  setTimeout(() => {
+    if (state.phase === 'training') {
+      circle.className = 'beat-circle';
+    }
+  }, resetDelay);
+}
+
+// ============================================
+// SESSION CONTROLLER
+// ============================================
+let beatInterval = null;
+let timerInterval = null;
+let sessionStartTime = null;
+
+function startTraining() {
+  ensureAudioContext();
+
+  state.currentSet = 1;
+  state.phase = 'idle';
+  state.currentBeatIndex = 0;
+  state.isRunning = true;
+
+  sessionStartTime = new Date();
+
+  // Update UI
+  $('bpmBadge').textContent = state.bpm + ' BPM';
+  $('statSet').textContent = '1/' + state.totalSets;
+  $('statTime').textContent = state.trainingDuration;
+  $('statBeat').textContent = '--';
+  $('progressBar').style.width = '0%';
+
+  // Reset visuals
+  $('beatCircle').className = 'beat-circle';
+  $('beatIcon').textContent = '🏀';
+  $('beatLabel').textContent = 'READY';
+  $('instructionText').textContent = '비트에 맞춰 드리블하세요';
+  document.querySelectorAll('.beat-step').forEach(s => s.className = 'beat-step');
+
+  showScreen('training');
+  startCountdown();
+}
+
+// --- Countdown phase ---
+function startCountdown() {
+  state.phase = 'countdown';
+  $('countdownOverlay').classList.remove('hidden');
+  $('restOverlay').classList.add('hidden');
+
+  $('phaseLabel').textContent = '준비';
+  $('phaseValue').textContent = '카운트다운';
+
+  let count = state.countdownDuration;
+  $('countdownNumber').textContent = count;
+  playCountBeep(false);
+
+  timerInterval = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(timerInterval);
+      $('countdownOverlay').classList.add('hidden');
+      playCountBeep(true);
+      startSet();
+    } else {
+      $('countdownNumber').textContent = count;
+      $('countdownNumber').style.animation = 'none';
+      void $('countdownNumber').offsetWidth;
+      $('countdownNumber').style.animation = 'countdownPulse 0.8s ease';
+      playCountBeep(count === 1);
+    }
+  }, 1000);
+}
+
+// --- Training phase ---
+function startSet() {
+  state.phase = 'training';
+  state.currentBeatIndex = 0;
+
+  $('phaseLabel').textContent = '훈련 중';
+  $('phaseValue').textContent = state.mode === 'stationary' ? '기본 드리블' :
+                                 state.mode === 'crossover' ? '크로스오버' :
+                                 state.mode === 'low' ? '로우 드리블' : '콤보 모드';
+
+  $('statSet').textContent = state.currentSet + '/' + state.totalSets;
+
+  let remaining = state.trainingDuration;
+  $('statTime').textContent = remaining;
+
+  // Start beat
+  const intervalMs = 60000 / state.bpm;
+
+  // Play first beat immediately
+  const firstBeatType = getBeatType(0);
+  playBeat(firstBeatType);
+  triggerBeatVisual(firstBeatType, 0);
+  state.currentBeatIndex = 1;
+
+  beatInterval = setInterval(() => {
+    if (state.phase !== 'training') return;
+    const idx = state.currentBeatIndex % 4;
+    const bt = getBeatType(idx);
+    playBeat(bt);
+    triggerBeatVisual(bt, idx);
+    state.currentBeatIndex++;
+  }, intervalMs);
+
+  // Timer
+  const setStart = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = (Date.now() - setStart) / 1000;
+    remaining = Math.max(0, state.trainingDuration - Math.floor(elapsed));
+    $('statTime').textContent = remaining;
+
+    // Progress
+    const totalElapsedSets = (state.currentSet - 1) * (state.trainingDuration + state.restDuration) + (state.trainingDuration - remaining);
+    const totalDuration = state.totalSets * state.trainingDuration + (state.totalSets - 1) * state.restDuration;
+    $('progressBar').style.width = ((totalElapsedSets / totalDuration) * 100).toFixed(1) + '%';
+
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      clearInterval(beatInterval);
+      endSet();
+    }
+  }, 250);
+}
+
+// --- End of set ---
+function endSet() {
+  state.phase = 'rest';
+  $('beatCircle').className = 'beat-circle';
+  document.querySelectorAll('.beat-step').forEach(s => s.className = 'beat-step');
+
+  if (state.currentSet >= state.totalSets) {
+    // All sets done
+    completeSession(true);
+    return;
+  }
+
+  // Show rest overlay
+  $('restOverlay').classList.remove('hidden');
+  $('restNext').textContent = '다음: Set ' + (state.currentSet + 1) + '/' + state.totalSets;
+
+  let restRemain = state.restDuration;
+  $('restTimer').textContent = restRemain;
+
+  $('phaseLabel').textContent = '휴식';
+  $('phaseValue').textContent = '다음 세트 준비';
+
+  timerInterval = setInterval(() => {
+    restRemain--;
+    $('restTimer').textContent = restRemain;
+
+    if (restRemain <= 0) {
+      clearInterval(timerInterval);
+      $('restOverlay').classList.add('hidden');
+      state.currentSet++;
+      startCountdown();
+    }
+  }, 1000);
+}
+
+// --- Session complete ---
+function completeSession(completed) {
+  state.phase = 'complete';
+  state.isRunning = false;
+  clearInterval(beatInterval);
+  clearInterval(timerInterval);
+
+  // Save log
+  const log = {
+    userId: state.userId,
+    date: new Date().toISOString(),
+    bpm: state.bpm,
+    beatType: state.beatType,
+    mode: state.mode,
+    setsCompleted: completed ? state.totalSets : state.currentSet - 1,
+    totalSets: state.totalSets,
+    completed: completed,
+  };
+  logs.push(log);
+  localStorage.setItem('beatDribbleLogs', JSON.stringify(logs));
+
+  if (completed) {
+    // Show complete screen
+    const modeNames = {
+      stationary: '기본 드리블',
+      crossover: '크로스오버',
+      low: '로우 드리블',
+      combo: '콤보 모드'
+    };
+    const beatNames = { drum: '드럼 비트', metronome: '메트로놈' };
+
+    $('completeStats').innerHTML = `
+      <div class="complete-stat">
+        <div class="cs-value">${state.totalSets}/${state.totalSets}</div>
+        <div class="cs-label">완료 세트</div>
+      </div>
+      <div class="complete-stat">
+        <div class="cs-value">${state.bpm}</div>
+        <div class="cs-label">BPM</div>
+      </div>
+      <div class="complete-stat">
+        <div class="cs-value">${beatNames[state.beatType]}</div>
+        <div class="cs-label">비트 타입</div>
+      </div>
+      <div class="complete-stat">
+        <div class="cs-value">${modeNames[state.mode]}</div>
+        <div class="cs-label">훈련 모드</div>
+      </div>
+    `;
+    showScreen('complete');
+  } else {
+    showScreen('menu');
+  }
+}
+
+// --- Stop button ---
+$('btnStop').addEventListener('click', () => {
+  $('stopModal').classList.add('active');
+});
+
+$('btnCancelStop').addEventListener('click', () => {
+  $('stopModal').classList.remove('active');
+});
+
+$('btnConfirmStop').addEventListener('click', () => {
+  $('stopModal').classList.remove('active');
+  completeSession(false);
+});
+
+// --- Complete screen buttons ---
+$('btnAgain').addEventListener('click', startTraining);
+$('btnBackMenu').addEventListener('click', () => showScreen('menu'));
+
+// ============================================
+// LOG SCREEN
+// ============================================
+function renderLogs() {
+  const userLogs = logs.filter(l => l.userId === state.userId).reverse();
+
+  if (userLogs.length === 0) {
+    $('logList').innerHTML = `
+      <div class="log-empty">
+        <div class="log-empty-icon">📭</div>
+        <div>아직 훈련 기록이 없습니다</div>
+      </div>
+    `;
+    return;
+  }
+
+  const modeNames = {
+    stationary: '기본 드리블',
+    crossover: '크로스오버',
+    low: '로우 드리블',
+    combo: '콤보 모드'
+  };
+  const beatNames = { drum: '드럼 비트', metronome: '메트로놈' };
+
+  $('logList').innerHTML = userLogs.map(log => {
+    const d = new Date(log.date);
+    const dateStr = d.toLocaleDateString('ko-KR', {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+
+    return `
+      <div class="log-item">
+        <div class="log-date">${dateStr}</div>
+        <div class="log-details">
+          <span class="log-tag">${log.bpm} BPM</span>
+          <span class="log-tag">${beatNames[log.beatType] || log.beatType}</span>
+          <span class="log-tag">${modeNames[log.mode] || log.mode}</span>
+          <span class="log-tag">${log.setsCompleted}/${log.totalSets} 세트</span>
+          <span class="log-tag ${log.completed ? 'completed' : 'incomplete'}">
+            ${log.completed ? '✅ 완료' : '⚠️ 미완료'}
+          </span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================
+// PREVENT SCREEN LOCK (if supported)
+// ============================================
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch(e) {}
+}
+function releaseWakeLock() {
+  if (wakeLock) {
+    wakeLock.release();
+    wakeLock = null;
+  }
+}
+
+// Request wake lock when training starts
+const origStart = startTraining;
+startTraining = function() {
+  requestWakeLock();
+  origStart();
+};
+
+// Release on complete
+const origComplete = completeSession;
+completeSession = function(c) {
+  releaseWakeLock();
+  origComplete(c);
+};
+
+// ============================================
+// HANDLE VISIBILITY CHANGE (pause audio context)
+// ============================================
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && audioCtx) {
+    // Keep running - research needs consistent timing
+  }
+});
+
+// ============================================
+// INITIAL LOAD - CHECK RETURNING USER
+// ============================================
+(function init() {
+  const lastUser = localStorage.getItem('beatDribbleLastUser');
+  if (lastUser) {
+    userInput.value = lastUser;
+    btnEnter.disabled = false;
+  }
+
+  // Save user on enter
+  const origEnter = enterApp;
+  window.enterAppOrig = enterApp;
+  enterApp = function() {
+    localStorage.setItem('beatDribbleLastUser', userInput.value.trim());
+    origEnter();
+  };
+  btnEnter.removeEventListener('click', origEnter);
+  btnEnter.addEventListener('click', enterApp);
+})();
+</script>
+
+</body>
+</html>
